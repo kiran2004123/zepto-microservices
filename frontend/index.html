@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zepto · 10 Minute Grocery Delivery</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand-section">
+        <div class="logo">zepto<span>.</span></div>
+        <div class="eta-pill">
+          <span class="lightning">⚡</span>
+          <div>
+            <div class="eta-text">10 MINS</div>
+            <div class="location-text">Hitech City, Hyderabad ▾</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search 'milk', 'chips', 'bread'...">
+      </div>
+
+      <div class="nav-actions">
+        <button id="viewOrdersNavBtn" class="pill-btn" style="background: rgba(255, 50, 105, 0.25); border-color: var(--accent);">📦 Orders DB</button>
+        <button id="toggleMonitorBtn" class="pill-btn monitor-pill">⚙️ System Architecture</button>
+        <button id="openCartBtn" class="cart-btn">
+          🛒 <span id="cartCountBadge" class="badge">0</span> Cart
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Banner -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Main Container -->
+  <main class="main-content">
+    <!-- Category Filter Bar -->
+    <section class="category-bar" id="categoryBar">
+      <button class="cat-pill active" data-cat="">All Items</button>
+      <button class="cat-pill" data-cat="Dairy & Bread">🥛 Dairy & Bread</button>
+      <button class="cat-pill" data-cat="Fruits & Vegetables">🍅 Fresh Produce</button>
+      <button class="cat-pill" data-cat="Snacks & Munchies">🍿 Snacks & Chips</button>
+      <button class="cat-pill" data-cat="Beverages">☕ Tea & Coffee</button>
+    </section>
+
+    <!-- Product Grid -->
+    <section class="catalog-section">
+      <div class="section-header">
+        <h2 id="currentCategoryTitle">Explore Groceries</h2>
+        <span class="delivery-guarantee">✨ Instant Dark Store Delivery Guaranteed</span>
+      </div>
+      <div class="product-grid" id="productGrid">
+        <div class="skeleton-loader">Loading products from Catalogue Service (Port 8001)...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div id="cartDrawer" class="cart-drawer">
+    <div class="drawer-header">
+      <h3>My Zepto Cart</h3>
+      <button id="closeCartBtn" class="close-btn">&times;</button>
+    </div>
+
+    <!-- Free Delivery Progress -->
+    <div class="free-delivery-box" id="freeDeliveryBox">
+      <div class="fd-text" id="fdText">Add ₹199 for FREE Delivery</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="fdProgressFill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div class="cart-items-list" id="cartItemsList">
+      <div class="empty-cart-state">Your cart is empty. Add fresh items from the store!</div>
+    </div>
+
+    <div class="drawer-footer">
+      <div class="bill-row">
+        <span>Item Total</span>
+        <span id="billSubtotal">₹0.00</span>
+      </div>
+      <div class="bill-row">
+        <span>Delivery Fee</span>
+        <span id="billDelivery">₹0.00</span>
+      </div>
+      <div class="bill-row grand-total">
+        <span>To Pay</span>
+        <span id="billGrandTotal">₹0.00</span>
+      </div>
+      <button id="checkoutBtn" class="checkout-btn" disabled>Proceed to Checkout ➔</button>
+    </div>
+  </div>
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+
+  <!-- Checkout & Payment Modal -->
+  <div id="checkoutModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Complete Zepto Order</h3>
+        <button id="closeModalBtn" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Delivery Address</label>
+          <input type="text" id="deliveryAddressInput" value="Flat 402, Green Meadows, Hitech City, Hyderabad">
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <div class="payment-methods">
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="UPI" checked>
+              <span>⚡ UPI (GooglePay / PhonePe)</span>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="Card">
+              <span>💳 Credit / Debit Card</span>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="COD">
+              <span>💵 Cash on Delivery</span>
+            </label>
+          </div>
+        </div>
+        <div class="order-summary-box" id="modalSummaryBox"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="confirmPayBtn" class="pay-btn">Pay & Place Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Success & Live Tracker Modal -->
+  <div id="trackerModal" class="modal">
+    <div class="modal-card">
+      <div class="tracker-header">
+        <div class="check-circle">✓</div>
+        <h3>Order Placed Successfully!</h3>
+        <p id="trackerOrderId">Order ID: ZP-XXXXX</p>
+      </div>
+      <div class="tracker-progress">
+        <div class="track-step active">
+          <div class="step-icon">📝</div>
+          <div class="step-label">Order Placed</div>
+        </div>
+        <div class="track-line active"></div>
+        <div class="track-step active">
+          <div class="step-icon">🏬</div>
+          <div class="step-label">Dark Store Packing</div>
+        </div>
+        <div class="track-line active"></div>
+        <div class="track-step active">
+          <div class="step-icon">🛵</div>
+          <div class="step-label">Out for 10-Min Delivery</div>
+        </div>
+      </div>
+      <div class="notification-feed-box" id="trackerNotifications">
+        <h4>Live Notification Service Events (Port 8005)</h4>
+        <div id="liveEventsList" class="live-events-list"></div>
+      </div>
+      <button id="trackerDoneBtn" class="pay-btn" style="margin-top: 15px;">Shop More Groceries</button>
+    </div>
+  </div>
+
+  <!-- Orders Microservice Database Viewer Modal -->
+  <div id="ordersDbModal" class="modal">
+    <div class="modal-card" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3>📦 Orders Microservice Database (orders.db)</h3>
+        <button id="closeOrdersDbBtn" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
+        <div style="font-size: 12px; color: #6b6375; margin-bottom: 12px;">
+          Live records retrieved from <code>services/order_service/data/orders.db</code> via endpoint <code>GET /api/v1/orders</code>:
+        </div>
+        <div id="dbOrdersList">
+          <p>Loading orders...</p>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <a href="/api/v1/orders" target="_blank" style="font-size: 12px; color: var(--primary); font-weight: 700; text-decoration: underline;">
+          🔗 Open Raw JSON Endpoint (/api/v1/orders)
+        </a>
+        <button id="refreshOrdersDbBtn" class="pill-btn" style="background: var(--primary); color: white;">🔄 Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Architecture Drawer -->
+  <aside id="monitorDrawer" class="monitor-drawer">
+    <div class="monitor-header">
+      <h3>🏛️ Microservices Health & Architecture</h3>
+      <button id="closeMonitorBtn" class="close-btn">&times;</button>
+    </div>
+    <div class="monitor-content">
+      <p class="arch-desc">Live status of all 5 isolated domain microservices and the API Gateway:</p>
+      <div id="serviceStatusGrid" class="service-status-grid"></div>
+      <div class="arch-notes">
+        <h4>Trainer Principles Implemented:</h4>
+        <ul>
+          <li><b>Database-per-Service:</b> 5 isolated SQLite databases (catalogue.db, cart.db, orders.db, payments.db, notifications.db).</li>
+          <li><b>API Gateway:</b> Reverse proxy with centralized routing & Token Auth (Port 8000).</li>
+          <li><b>Async Messaging:</b> Event bus with eventual consistency (order.created ➔ payment ➔ notification).</li>
+          <li><b>Circuit Breaker:</b> Fault tolerance and graceful degradation against cascading failures.</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

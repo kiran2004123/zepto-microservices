@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+run_out.log
+run_err.log
+*.tmp
