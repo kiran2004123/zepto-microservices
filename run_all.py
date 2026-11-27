@@ -34,13 +34,16 @@ def main():
 
     try:
         for s in SERVICES:
+            # Bind API Gateway to 0.0.0.0 for external access (Azure/Cloud/Localhost)
+            # Internal microservices remain on 127.0.0.1 for Zero-Trust edge protection
+            host = "0.0.0.0" if s["port"] == 8000 else "127.0.0.1"
             cmd = [
                 PYTHON, "-m", "uvicorn", s["app"],
-                "--host", "127.0.0.1",
+                "--host", host,
                 "--port", str(s["port"]),
                 "--log-level", "warning"
             ]
-            print(f"📦 Starting {s['name']:<26} on http://127.0.0.1:{s['port']}")
+            print(f"📦 Starting {s['name']:<26} on http://{host}:{s['port']}")
             p = subprocess.Popen(cmd, cwd=str(ROOT), env=env)
             processes.append((s["name"], p))
             time.sleep(0.4)
